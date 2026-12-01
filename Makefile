@@ -1,6 +1,6 @@
 # Makefile for quick-k8s GitHub Action
 
-.PHONY: lint test help clean tool-precheck bats-precheck
+.PHONY: lint test help clean tool-precheck bats-precheck check-links
 
 # Default target
 help:
@@ -47,6 +47,10 @@ bats-precheck:
 # Run fast tests for sourceable shell helpers
 test: bats-precheck
 	@bats tests/*.bats
+
+# Check relative and external links in Markdown files
+check-links:
+	@bash scripts/check-doc-links.sh
 
 # Lint all shell scripts using shellcheck
 lint: tool-precheck
