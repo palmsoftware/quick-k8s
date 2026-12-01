@@ -1,0 +1,10 @@
+# actionlint configuration
+# https://github.com/rhysd/actionlint/blob/main/docs/config.md
+#
+# ubuntu-26.04 is a GitHub-hosted label that actionlint's runner-label database
+# does not yet know about; declare it (and its arm variant) as valid custom
+# labels so the matrix jobs do not trip the runner-label check.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
+    - ubuntu-26.04-arm

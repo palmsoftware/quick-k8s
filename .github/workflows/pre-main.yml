@@ -59,6 +59,18 @@ jobs:
             curl -sSL "https://github.com/mvdan/sh/releases/download/${SHFMT_VERSION}/shfmt_${SHFMT_VERSION}_linux_amd64" -o /tmp/shfmt
             sudo install -m 0755 /tmp/shfmt /usr/local/bin/shfmt
 
+      - name: Install actionlint
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          max_attempts: 3
+          timeout_minutes: 5
+          retry_wait_seconds: 10
+          command: |
+            ACTIONLINT_VERSION=v1.7.12
+            curl -sSL "https://github.com/rhysd/actionlint/releases/download/${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION#v}_linux_amd64.tar.gz" \
+              | tar -xzf - -C /tmp actionlint
+            sudo mv /tmp/actionlint /usr/local/bin/actionlint
+
       - name: Install ruff
         uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
         with:
@@ -69,6 +81,9 @@ jobs:
 
       - name: Run lint (shellcheck, shfmt, Python)
         run: make lint
+
+      - name: Run actionlint
+        run: make lint-action
 
       - name: Run shell helper tests
         run: make test

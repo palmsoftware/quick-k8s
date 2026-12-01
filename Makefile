@@ -1,11 +1,12 @@
 # Makefile for quick-k8s GitHub Action
 
-.PHONY: lint fix-lint test help clean tool-precheck bats-precheck check-links
+.PHONY: lint lint-action fix-lint test help clean tool-precheck bats-precheck check-links
 
 # Default target
 help:
 	@echo "Available targets:"
 	@echo "  lint          - Run shellcheck, shfmt and Python linting"
+	@echo "  lint-action   - Run actionlint on .github/workflows (if installed)"
 	@echo "  fix-lint      - Auto-format shell scripts (shfmt -w) and fix Python lint"
 	@echo "  test          - Run Docker-free BATS tests for shell helpers"
 	@echo "  tool-precheck - Check for shellcheck, shfmt and a Python linter"
@@ -115,6 +116,15 @@ fix-lint:
 		ruff check --fix $$(find scripts/ -name "*.py" -type f) || true; \
 	fi
 	@echo "✅ Formatting complete"
+
+# Run actionlint on the workflows if it is installed (skips gracefully otherwise)
+lint-action:
+	@if command -v actionlint >/dev/null 2>&1; then \
+		echo "🔍 Running actionlint on .github/workflows..."; \
+		actionlint; \
+	else \
+		echo "⏭️  actionlint not installed - skipping (see https://github.com/rhysd/actionlint)"; \
+	fi
 
 # Clean up temporary files
 clean:
