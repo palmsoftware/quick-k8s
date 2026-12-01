@@ -94,4 +94,3 @@ cp minikube /tmp/minikube-binary
 sudo mv minikube /usr/local/bin/
 
 echo "✅ Minikube ${VERSION} installed successfully"
-

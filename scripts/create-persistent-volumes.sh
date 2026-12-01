@@ -37,7 +37,7 @@ fi
 for i in $(seq 1 "$PV_COUNT"); do
   PV_NAME="test-pv-${i}"
   HOST_PATH="/tmp/test-pvs/${PV_NAME}"
-  TARGET_NODE="${NODES[$(( (i - 1) % NODE_COUNT ))]}"
+  TARGET_NODE="${NODES[$(((i - 1) % NODE_COUNT))]}"
 
   echo "Creating PersistentVolume: $PV_NAME ($PV_SIZE) on node $TARGET_NODE"
   kubectl apply -f - <<EOF

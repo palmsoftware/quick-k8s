@@ -52,11 +52,11 @@ wait_output=$(kubectl wait --namespace metallb-system \
   --for=condition=ready pod \
   --selector=app=metallb,component=controller \
   --timeout="${TIMEOUT}s" 2>&1) || {
-  echo "$wait_output"
-  dump_pod_status "metallb-system" "MetalLB"
-  diagnose_failure "MetalLB" "$wait_output"
-  exit 1
-}
+    echo "$wait_output"
+    dump_pod_status "metallb-system" "MetalLB"
+    diagnose_failure "MetalLB" "$wait_output"
+    exit 1
+  }
 echo "$wait_output"
 
 echo "Waiting for MetalLB speaker pods to be ready..."
@@ -64,11 +64,11 @@ wait_output=$(kubectl wait --namespace metallb-system \
   --for=condition=ready pod \
   --selector=app=metallb,component=speaker \
   --timeout="${TIMEOUT}s" 2>&1) || {
-  echo "$wait_output"
-  dump_pod_status "metallb-system" "MetalLB"
-  diagnose_failure "MetalLB" "$wait_output"
-  exit 1
-}
+    echo "$wait_output"
+    dump_pod_status "metallb-system" "MetalLB"
+    diagnose_failure "MetalLB" "$wait_output"
+    exit 1
+  }
 echo "$wait_output"
 
 kubectl get pods -n metallb-system

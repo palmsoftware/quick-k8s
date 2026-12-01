@@ -9,22 +9,22 @@ check_affected_components() {
   if [ -n "$COMPONENTS_JSON" ] && [ "$COMPONENTS_JSON" != "{}" ]; then
     echo ""
     echo "   Affected services:"
-    
+
     # Check for Actions-related issues
     if echo "$COMPONENTS_JSON" | grep -q '"name":"Actions".*"status":"[^o]'; then
       echo "   - GitHub Actions (may impact workflow execution)"
     fi
-    
+
     # Check for API issues
     if echo "$COMPONENTS_JSON" | grep -q '"name":"API Requests".*"status":"[^o]'; then
       echo "   - API Requests (may impact binary downloads)"
     fi
-    
+
     # Check for Git Operations
     if echo "$COMPONENTS_JSON" | grep -q '"name":"Git Operations".*"status":"[^o]'; then
       echo "   - Git Operations"
     fi
-    
+
     # Check for Packages
     if echo "$COMPONENTS_JSON" | grep -q '"name":"Packages".*"status":"[^o]'; then
       echo "   - GitHub Packages"
@@ -84,4 +84,3 @@ echo ""
 
 # Exit successfully - this is just informational
 exit 0
-

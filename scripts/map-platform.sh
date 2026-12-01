@@ -17,6 +17,6 @@ map_os() {
 map_arch() {
   local arch="${1:-$(uname -m)}"
   arch=$(echo "$arch" | tr '[:upper:]' '[:lower:]')
-  case "$arch" in x86_64|x64) arch="amd64" ;; aarch64) arch="arm64" ;; esac
+  case "$arch" in x86_64 | x64) arch="amd64" ;; aarch64) arch="arm64" ;; esac
   echo "$arch"
 }

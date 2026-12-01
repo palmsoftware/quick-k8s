@@ -45,8 +45,8 @@ else
   echo "Checking node readiness..."
   elapsed=0
   while true; do
-    not_ready=$(kubectl get nodes --no-headers 2>/dev/null \
-      | awk '$2 != "Ready" {print $1}') || true
+    not_ready=$(kubectl get nodes --no-headers 2>/dev/null |
+      awk '$2 != "Ready" {print $1}') || true
     if [ -z "$not_ready" ]; then
       node_count=$(kubectl get nodes --no-headers 2>/dev/null | wc -l)
       if [ "$node_count" -gt 0 ]; then
@@ -76,8 +76,8 @@ else
   echo "Checking kube-system pods..."
   elapsed=0
   while true; do
-    bad_pods=$(kubectl get pods -n kube-system --no-headers 2>/dev/null \
-      | awk '$3 != "Running" && $3 != "Completed" && $3 != "Succeeded" {
+    bad_pods=$(kubectl get pods -n kube-system --no-headers 2>/dev/null |
+      awk '$3 != "Running" && $3 != "Completed" && $3 != "Succeeded" {
           print $1, $3
         }') || true
     if [ -z "$bad_pods" ]; then
@@ -107,9 +107,9 @@ else
   echo "Checking CoreDNS availability..."
   elapsed=0
   while true; do
-    dns_running=$(kubectl get pods -n kube-system --no-headers 2>/dev/null \
-      | grep -E '(coredns|kube-dns)' \
-      | awk '$3 == "Running" {print $1}') || true
+    dns_running=$(kubectl get pods -n kube-system --no-headers 2>/dev/null |
+      grep -E '(coredns|kube-dns)' |
+      awk '$3 == "Running" {print $1}') || true
     if [ -n "$dns_running" ]; then
       dns_count=$(echo "$dns_running" | wc -l)
       echo "CoreDNS is running ($dns_count instance(s))"
@@ -119,8 +119,8 @@ else
     if [ "$elapsed" -ge "$TIMEOUT" ]; then
       echo "::error::CoreDNS did not reach Running state within ${TIMEOUT}s"
       echo "DNS-related pods:"
-      kubectl get pods -n kube-system 2>/dev/null \
-        | grep -E '(coredns|kube-dns|NAME)' || true
+      kubectl get pods -n kube-system 2>/dev/null |
+        grep -E '(coredns|kube-dns|NAME)' || true
       exit 1
     fi
     echo "  Waiting for CoreDNS... (${elapsed}s/${TIMEOUT}s)"

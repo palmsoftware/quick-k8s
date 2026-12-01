@@ -11,21 +11,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-# Lint all shell scripts with shellcheck
+# Lint shell scripts (shellcheck + shfmt) and Python scripts
 make lint
+
+# Auto-format shell scripts with shfmt and fix Python lint
+make fix-lint
 
 # Run Docker-free tests for shell helpers (requires BATS)
 make test
 
-# Check shellcheck installation
+# Check lint/test tool installation
 make tool-precheck
 
 # Clean temporary files
 make clean
 ```
 
-Install the local test tools with `brew install shellcheck bats` on macOS or
-`sudo apt-get install shellcheck bats` on Ubuntu.
+Install the local tools with `brew install shellcheck shfmt bats` and
+`pipx install ruff` on macOS, or `sudo apt-get install shellcheck bats` plus the
+shfmt release binary and `pip install ruff` on Ubuntu.
 
 ## Architecture
 
@@ -72,7 +76,7 @@ The pinned-version snippets in `docs/`, `README.md`, `COMPATIBILITY.md` and `exa
 
 ### Shell Script Standards
 
-- **Linting**: All scripts in `scripts/` must pass shellcheck
+- **Linting**: All scripts in `scripts/` must pass shellcheck, `shfmt -d -i 2 -ci`, and (for `.py`) the Python lint in `make lint`
 - **Retry logic**: GitHub API calls use 3-attempt retry with exponential backoff
 - **Architecture mapping**: Converts GitHub Actions arch (`x64`, `arm64`) to tool-specific names (`amd64`, `arm64`)
 - **Fallback URLs**: Primary download + fallback for reliability

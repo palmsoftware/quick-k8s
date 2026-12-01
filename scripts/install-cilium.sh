@@ -42,8 +42,8 @@ download_cilium_cli() {
   local download_url="https://github.com/cilium/cilium-cli/releases/download/${CILIUM_CLI_VERSION}/cilium-${CLI_OS}-${CLI_ARCH}.tar.gz"
   local checksum_url="${download_url}.sha256sum"
 
-  if ! curl -L --fail --retry 3 -o "/tmp/cilium-${CLI_OS}-${CLI_ARCH}.tar.gz" "$download_url" || \
-     ! curl -L --fail --retry 3 -o "/tmp/cilium-${CLI_OS}-${CLI_ARCH}.tar.gz.sha256sum" "$checksum_url"; then
+  if ! curl -L --fail --retry 3 -o "/tmp/cilium-${CLI_OS}-${CLI_ARCH}.tar.gz" "$download_url" ||
+    ! curl -L --fail --retry 3 -o "/tmp/cilium-${CLI_OS}-${CLI_ARCH}.tar.gz.sha256sum" "$checksum_url"; then
     rm -f "/tmp/cilium-${CLI_OS}-${CLI_ARCH}.tar.gz" "/tmp/cilium-${CLI_OS}-${CLI_ARCH}.tar.gz.sha256sum"
     return 1
   fi

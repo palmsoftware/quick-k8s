@@ -28,8 +28,8 @@ echo "Downloading metrics-server manifest from: $MANIFEST_URL"
 # Download and patch for local clusters (add --kubelet-insecure-tls)
 # This is required for KinD/Minikube where kubelet uses self-signed certs
 apply_metrics_server_manifest() {
-  curl -sL "$MANIFEST_URL" | \
-    sed '/args:/a\        - --kubelet-insecure-tls' | \
+  curl -sL "$MANIFEST_URL" |
+    sed '/args:/a\        - --kubelet-insecure-tls' |
     kubectl apply --timeout=5m -f -
 }
 
@@ -45,11 +45,11 @@ wait_output=$(kubectl wait --namespace kube-system \
   --for=condition=ready pod \
   --selector=k8s-app=metrics-server \
   --timeout="${TIMEOUT}s" 2>&1) || {
-  echo "$wait_output"
-  dump_pod_status "kube-system" "metrics-server"
-  diagnose_failure "metrics-server" "$wait_output"
-  exit 1
-}
+    echo "$wait_output"
+    dump_pod_status "kube-system" "metrics-server"
+    diagnose_failure "metrics-server" "$wait_output"
+    exit 1
+  }
 echo "$wait_output"
 
 kubectl get pods -n kube-system -l k8s-app=metrics-server

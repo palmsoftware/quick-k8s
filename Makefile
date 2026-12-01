@@ -1,33 +1,41 @@
 # Makefile for quick-k8s GitHub Action
 
-.PHONY: lint test help clean tool-precheck bats-precheck check-links
+.PHONY: lint fix-lint test help clean tool-precheck bats-precheck check-links
 
 # Default target
 help:
 	@echo "Available targets:"
-	@echo "  lint          - Run shellcheck on all shell scripts"
+	@echo "  lint          - Run shellcheck, shfmt and Python linting"
+	@echo "  fix-lint      - Auto-format shell scripts (shfmt -w) and fix Python lint"
 	@echo "  test          - Run Docker-free BATS tests for shell helpers"
-	@echo "  tool-precheck - Check for shellcheck"
+	@echo "  tool-precheck - Check for shellcheck, shfmt and a Python linter"
 	@echo "  bats-precheck - Check for BATS"
+	@echo "  check-links   - Check Markdown relative and external links"
 	@echo "  clean         - Remove temporary files"
 	@echo "  help          - Show this help message"
 
-# Check for required tools
+# Check for required lint tools
 tool-precheck:
-	@echo "🔍 Checking for shellcheck installation..."
-	@if ! command -v shellcheck >/dev/null 2>&1; then \
-		echo "❌ shellcheck is not installed!"; \
-		echo ""; \
-		echo "📦 To install shellcheck:"; \
-		echo "  • macOS:    brew install shellcheck"; \
-		echo "  • Ubuntu:   sudo apt-get install shellcheck"; \
-		echo "  • RHEL/CentOS: sudo yum install ShellCheck"; \
-		echo "  • Arch:     sudo pacman -S shellcheck"; \
-		echo "  • Or visit: https://github.com/koalaman/shellcheck#installing"; \
-		echo ""; \
-		exit 1; \
-	fi
-	@echo "✅ shellcheck found"
+	@failed=0; \
+	if command -v shellcheck >/dev/null 2>&1; then \
+		echo "✅ shellcheck found"; \
+	else \
+		echo "❌ shellcheck is not installed (brew install shellcheck / apt-get install shellcheck)"; \
+		failed=1; \
+	fi; \
+	if command -v shfmt >/dev/null 2>&1; then \
+		echo "✅ shfmt found"; \
+	else \
+		echo "❌ shfmt is not installed (brew install shfmt / go install mvdan.cc/sh/v3/cmd/shfmt@latest)"; \
+		failed=1; \
+	fi; \
+	if command -v ruff >/dev/null 2>&1 || command -v flake8 >/dev/null 2>&1; then \
+		echo "✅ Python linter found"; \
+	else \
+		echo "❌ neither ruff nor flake8 is installed (pipx install ruff / pip install flake8)"; \
+		failed=1; \
+	fi; \
+	[ $$failed -eq 0 ]
 
 # Check for required test runner
 bats-precheck:
@@ -52,27 +60,61 @@ test: bats-precheck
 check-links:
 	@bash scripts/check-doc-links.sh
 
-# Lint all shell scripts using shellcheck
+# Lint shell scripts (shellcheck + shfmt) and Python
 lint: tool-precheck
 	@echo "🔍 Running shellcheck on shell scripts..."
 	@failed=0; \
 	for script in $$(find scripts/ -name "*.sh" -type f); do \
-		echo "Checking: $$script"; \
 		if shellcheck -x --source-path=scripts "$$script"; then \
 			echo "✅ $$script passed"; \
 		else \
 			echo "❌ $$script failed"; \
 			failed=$$((failed + 1)); \
 		fi; \
-		echo ""; \
 	done; \
 	if [ $$failed -eq 0 ]; then \
-		echo "🎉 All shell scripts passed shellcheck!"; \
+		echo "✅ shellcheck passed"; \
 	else \
 		echo "⚠️  $$failed script(s) failed shellcheck - see output above"; \
-		echo "Run 'shellcheck scripts/<script>' to see detailed issues"; \
+	fi; \
+	echo ""; \
+	echo "🔍 Running shfmt (2-space indent, case indent)..."; \
+	if shfmt -d -i 2 -ci $$(find scripts/ -name "*.sh" -type f); then \
+		echo "✅ shfmt passed"; \
+	else \
+		echo "❌ shfmt found formatting differences - run 'make fix-lint'"; \
+		failed=$$((failed + 1)); \
+	fi; \
+	echo ""; \
+	echo "🔍 Running Python lint on scripts/..."; \
+	if command -v ruff >/dev/null 2>&1; then \
+		py_lint="ruff check"; \
+	else \
+		py_lint="flake8"; \
+	fi; \
+	if $$py_lint $$(find scripts/ -name "*.py" -type f); then \
+		echo "✅ Python lint passed"; \
+	else \
+		echo "❌ Python lint failed"; \
+		failed=$$((failed + 1)); \
+	fi; \
+	echo ""; \
+	if [ $$failed -eq 0 ]; then \
+		echo "🎉 All lint checks passed!"; \
+	else \
+		echo "⚠️  $$failed lint check(s) failed - see output above"; \
 		exit 1; \
 	fi
+
+# Auto-fix formatting: shfmt for shell, ruff --fix for Python
+fix-lint:
+	@echo "🛠️  Formatting shell scripts with shfmt..."
+	@shfmt -w -i 2 -ci $$(find scripts/ -name "*.sh" -type f)
+	@if command -v ruff >/dev/null 2>&1; then \
+		echo "🛠️  Fixing Python with ruff..."; \
+		ruff check --fix $$(find scripts/ -name "*.py" -type f) || true; \
+	fi
+	@echo "✅ Formatting complete"
 
 # Clean up temporary files
 clean:

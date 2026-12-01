@@ -50,11 +50,11 @@ wait_output=$(kubectl wait --namespace ingress-nginx \
   --for=condition=ready pod \
   --selector=app.kubernetes.io/component=controller \
   --timeout="${TIMEOUT}s" 2>&1) || {
-  echo "$wait_output"
-  dump_pod_status "ingress-nginx" "ingress-nginx"
-  diagnose_failure "ingress-nginx" "$wait_output"
-  exit 1
-}
+    echo "$wait_output"
+    dump_pod_status "ingress-nginx" "ingress-nginx"
+    diagnose_failure "ingress-nginx" "$wait_output"
+    exit 1
+  }
 echo "$wait_output"
 
 kubectl get pods -n ingress-nginx

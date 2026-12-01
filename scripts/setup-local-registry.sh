@@ -72,7 +72,7 @@ if [ "${CLUSTER_PROVIDER}" = "kind" ]; then
     cat <<EOF | docker exec -i "${node}" cp /dev/stdin "${registry_dir}/hosts.toml"
 [host."http://${REGISTRY_NAME}:5000"]
 EOF
-  done <<< "${kind_nodes}"
+  done <<<"${kind_nodes}"
 fi
 
 # Create ConfigMap for registry discoverability (all providers)

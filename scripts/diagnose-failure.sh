@@ -18,7 +18,7 @@ write_failure_summary() {
       echo ""
       echo "${message}"
       echo ""
-    } >> "$GITHUB_STEP_SUMMARY"
+    } >>"$GITHUB_STEP_SUMMARY"
   fi
 }
 
@@ -136,9 +136,9 @@ wait_for_pods_ready() {
     local wait_timeout=$((remaining < 30 ? remaining : 30))
     last_err=$(kubectl wait --for=condition=ready pod --namespace="$namespace" \
       --timeout="${wait_timeout}s" "$@" 2>&1) && {
-      echo "All pods in namespace $namespace are ready"
-      return 0
-    }
+        echo "All pods in namespace $namespace are ready"
+        return 0
+      }
     sleep 5
   done
   echo "$last_err"
@@ -160,8 +160,8 @@ dump_pod_status() {
 
   local problem_pods
   # Match wait-for-pods.sh: successful Job pods are healthy in Succeeded state.
-  problem_pods=$(kubectl get pods -n "$namespace" --no-headers 2>/dev/null \
-    | awk '$3 != "Running" && $3 != "Completed" && $3 != "Succeeded" {print $1}') || true
+  problem_pods=$(kubectl get pods -n "$namespace" --no-headers 2>/dev/null |
+    awk '$3 != "Running" && $3 != "Completed" && $3 != "Succeeded" {print $1}') || true
   local pod_events=""
   for pod in $problem_pods; do
     echo "--- Events for pod ${pod} ---"
@@ -186,6 +186,6 @@ dump_pod_status() {
       fi
       echo "</details>"
       echo ""
-    } >> "$GITHUB_STEP_SUMMARY"
+    } >>"$GITHUB_STEP_SUMMARY"
   fi
 }

@@ -9,7 +9,7 @@ if ! command -v kubectl >/dev/null 2>&1; then
   exit 1
 fi
 
-timeout="${WAIT_TIMEOUT:-1200}"  # Default: 20 minutes in seconds
+timeout="${WAIT_TIMEOUT:-1200}" # Default: 20 minutes in seconds
 elapsed=0
 interval=10
 
@@ -43,23 +43,23 @@ print_pod_progress() {
     local status
     status=$(echo "$line" | awk '{print $4}')
     case "$status" in
-      Running|Completed|Succeeded)
+      Running | Completed | Succeeded)
         ready=$((ready + 1))
         ;;
       Pending)
         pending=$((pending + 1))
         ;;
-      Init:*|PodInitializing)
+      Init:* | PodInitializing)
         initializing=$((initializing + 1))
         ;;
-      Error|CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerError|InvalidImageName)
+      Error | CrashLoopBackOff | ImagePullBackOff | ErrImagePull | CreateContainerError | InvalidImageName)
         failed=$((failed + 1))
         ;;
       *)
         other=$((other + 1))
         ;;
     esac
-  done <<< "$pods"
+  done <<<"$pods"
 
   # Build detail string
   local details=""
@@ -132,7 +132,7 @@ else
 fi
 
 empty_checks=0
-max_empty_checks=6  # Give up after ~60s of no pods found
+max_empty_checks=6 # Give up after ~60s of no pods found
 
 while true; do
   pod_output=$(get_pods)
