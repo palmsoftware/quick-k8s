@@ -849,7 +849,7 @@ runs:
 
     - name: Optimize disk space and relocate Docker storage
       if: ${{ inputs.dryRun != 'true' && inputs.skipDiskCleanup != 'true' }}
-      uses: palmsoftware/quick-cleanup@v0
+      uses: palmsoftware/quick-cleanup@7265cfd58b2a08299d81b75bd66f12cb46ad8dec # v0
       with:
         cleanup-mode: auto
         minimum-free-space: 8
@@ -858,7 +858,7 @@ runs:
     - name: Cache KinD binary
       if: ${{ inputs.clusterProvider == 'kind' && inputs.dryRun != 'true' }}
       id: cache-kind
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: /tmp/kind-binary
         key: kind-${{ inputs.kindVersion }}-${{ runner.os }}-${{ runner.arch }}
@@ -886,7 +886,7 @@ runs:
     - name: Cache Minikube binary
       if: ${{ inputs.clusterProvider == 'minikube' && inputs.dryRun != 'true' }}
       id: cache-minikube
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: /tmp/minikube-binary
         key: minikube-${{ inputs.minikubeVersion }}-${{ runner.os }}-${{ runner.arch }}

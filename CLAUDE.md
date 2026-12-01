@@ -111,6 +111,14 @@ K8S_VERSION=$(echo "$NODE_IMAGE" | sed -E 's/.*:([^@]+)@.*/\1/')
 - Multi-node cluster tests
 - Resource optimization verification
 
+### Action pinning
+
+Every `uses:` in `.github/workflows/` and `action.yml` must reference a full
+40-character commit SHA with a trailing `# vX.Y.Z` comment, not a mutable tag.
+A tag can be moved or a compromised release published under it without any
+commit to this repo. `uses: ./` (the local action) is exempt. Dependabot's
+`github-actions` ecosystem (`.github/dependabot.yml`) keeps the pins current.
+
 ## Important Implementation Details
 
 ### Disk Space Management
