@@ -35,6 +35,10 @@ verify_checksum() {
 #   - Hash only (e.g., Minikube: just the hash)
 #   - "hash  filename" (e.g., KinD, operator-sdk)
 #   - "hash filename" (e.g., Istio)
+# Fails hard when the checksum cannot be downloaded, the binary entry cannot
+# be found, or the checksum cannot be parsed, so an attacker cannot suppress
+# verification by blocking the checksum fetch. Set VERIFY_CHECKSUMS=false to
+# explicitly opt out (not recommended).
 # Arguments:
 #   $1 - Path to the file to verify
 #   $2 - URL to download the checksum from
@@ -46,10 +50,15 @@ download_and_verify_checksum() {
   local checksum_content
   local expected
 
-  echo "Downloading checksum from: $checksum_url"
-  if ! checksum_content=$(curl -fsSL "$checksum_url" 2>/dev/null); then
-    echo "::warning::Could not download checksum file from $checksum_url - skipping verification"
+  if [ "${VERIFY_CHECKSUMS:-true}" != "true" ]; then
+    echo "::warning::Checksum verification disabled via VERIFY_CHECKSUMS=${VERIFY_CHECKSUMS} - skipping verification for $file"
     return 0
+  fi
+
+  echo "Downloading checksum from: $checksum_url"
+  if ! checksum_content=$(curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors "$checksum_url" 2>/dev/null); then
+    echo "::error::Could not download checksum file from $checksum_url - refusing to install an unverified binary (set VERIFY_CHECKSUMS=false to override)"
+    return 1
   fi
 
   # If a binary name is given, extract the matching line from a multi-entry file
@@ -57,8 +66,8 @@ download_and_verify_checksum() {
     local matching_line
     matching_line=$(echo "$checksum_content" | grep -F "$binary_name" | head -1)
     if [ -z "$matching_line" ]; then
-      echo "::warning::No checksum entry found for $binary_name - skipping verification"
-      return 0
+      echo "::error::No checksum entry found for $binary_name in $checksum_url - refusing to install an unverified binary (set VERIFY_CHECKSUMS=false to override)"
+      return 1
     fi
     expected=$(echo "$matching_line" | awk '{print $1}')
   else
@@ -67,8 +76,8 @@ download_and_verify_checksum() {
   fi
 
   if [ -z "$expected" ]; then
-    echo "::warning::Could not parse checksum from downloaded file - skipping verification"
-    return 0
+    echo "::error::Could not parse checksum from $checksum_url - refusing to install an unverified binary (set VERIFY_CHECKSUMS=false to override)"
+    return 1
   fi
 
   verify_checksum "$file" "$expected"

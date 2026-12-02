@@ -110,3 +110,10 @@ curl_calls() {
 
   [ "$status" -eq 1 ]
 }
+
+@test "install-oc-tools.sh verifies downloads against sha256sum.txt" {
+  run grep -c 'sha256sum.txt' "$BATS_TEST_DIRNAME/../scripts/install-oc-tools.sh"
+
+  [ "$status" -eq 0 ]
+  [ "$output" -ge 2 ]
+}
