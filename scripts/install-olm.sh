@@ -9,6 +9,8 @@ OLM_BASE_URL="https://github.com/operator-framework/operator-lifecycle-manager/r
 source "$(dirname "$0")/diagnose-failure.sh"
 # shellcheck source=lib/retry.sh
 source "$(dirname "$0")/lib/retry.sh"
+# shellcheck source=lib/olm.sh
+source "$(dirname "$0")/lib/olm.sh"
 
 echo "::group::Installing OLM $OLM_VERSION"
 OLM_ASSETS_DIR=$(mktemp -d)
@@ -31,26 +33,16 @@ done
 OLM_ASSETS_VERSION_DIR="$OLM_ASSETS_DIR/$OLM_VERSION"
 mkdir -p "$OLM_ASSETS_VERSION_DIR"
 
-download_olm_asset() {
-  local asset="$1"
-  curl -fSL --retry 3 --retry-delay 5 --retry-all-errors \
-    "$OLM_BASE_URL/$OLM_VERSION/$asset" -o "$OLM_ASSETS_VERSION_DIR/$asset"
-}
-
 for asset in crds.yaml olm.yaml; do
-  if ! retry_with_backoff 5 5 download_olm_asset "$asset" ||
-    [ ! -s "$OLM_ASSETS_VERSION_DIR/$asset" ]; then
+  if ! retry_with_backoff 5 5 download_olm_asset \
+    "$OLM_BASE_URL/$OLM_VERSION/$asset" "$OLM_ASSETS_VERSION_DIR/$asset"; then
     echo "::error::Failed to download OLM asset $asset for version $OLM_VERSION. Check network connectivity or verify the OLM version exists."
     exit 1
   fi
 done
 
-download_olm_installer() {
-  curl -fSL --retry 3 --retry-delay 5 --retry-all-errors \
-    "$OLM_BASE_URL/$OLM_VERSION/install.sh" -o install.sh
-}
-
-if ! retry_with_backoff 5 5 download_olm_installer || [ ! -s install.sh ]; then
+if ! retry_with_backoff 5 5 download_olm_asset \
+  "$OLM_BASE_URL/$OLM_VERSION/install.sh" install.sh; then
   echo "::error::Failed to download OLM install script for version $OLM_VERSION. Check network connectivity or verify the OLM version exists."
   exit 1
 fi
