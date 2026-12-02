@@ -27,7 +27,7 @@ steps:
     uses: palmsoftware/quick-k8s@v1
     with:
       installIstio: true
-      istioVersion: 1.32.0
+      istioVersion: 1.32.1
       istioProfile: minimal
 ```
 
