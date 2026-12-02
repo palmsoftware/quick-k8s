@@ -14,7 +14,7 @@ source "$(dirname "$0")/lib/olm.sh"
 
 echo "::group::Installing OLM $OLM_VERSION"
 OLM_ASSETS_DIR=$(mktemp -d)
-trap 'rm -rf "$OLM_ASSETS_DIR" install.sh; echo "::endgroup::"' EXIT
+trap 'rm -rf "$OLM_ASSETS_DIR"; echo "::endgroup::"' EXIT
 
 echo "Installing OLM version $OLM_VERSION"
 
@@ -25,11 +25,11 @@ for cmd in curl kubectl; do
   fi
 done
 
-# The upstream installer fetches crds.yaml and olm.yaml itself via
-# `kubectl create -f <url>` with no retry, so a transient CDN error (for
-# example the non-standard 618 seen from GitHub's release-asset CDN) aborts
-# the whole step. Prefetch both manifests here with retries, then hand the
-# upstream installer a local base URL so it reads them from disk.
+# Install from the versioned release manifests directly rather than downloading
+# and executing the upstream install.sh. OLM publishes no checksum for
+# install.sh, so running it means trusting whatever the CDN serves. The two
+# manifests it applies are fetched here with retries, and the install steps are
+# performed locally so no third-party script is ever executed.
 OLM_ASSETS_VERSION_DIR="$OLM_ASSETS_DIR/$OLM_VERSION"
 mkdir -p "$OLM_ASSETS_VERSION_DIR"
 
@@ -41,26 +41,65 @@ for asset in crds.yaml olm.yaml; do
   fi
 done
 
-if ! retry_with_backoff 5 5 download_olm_asset \
-  "$OLM_BASE_URL/$OLM_VERSION/install.sh" install.sh; then
-  echo "::error::Failed to download OLM install script for version $OLM_VERSION. Check network connectivity or verify the OLM version exists."
+CRDS_MANIFEST="$OLM_ASSETS_VERSION_DIR/crds.yaml"
+OLM_MANIFEST="$OLM_ASSETS_VERSION_DIR/olm.yaml"
+
+# Mirror the upstream installer's guard against clobbering a non-vanilla OLM
+# (common on clusters that manage OLM themselves).
+if kubectl get deployment olm-operator -n openshift-operator-lifecycle-manager >/dev/null 2>&1; then
+  echo "::error::OLM is already installed in a different configuration (openshift-operator-lifecycle-manager). Exiting."
   exit 1
 fi
 
-echo "::warning::Checksum verification skipped for OLM install script - no checksum published for install.sh"
+if kubectl get deployment olm-operator -n olm >/dev/null 2>&1; then
+  echo "OLM is already installed in the olm namespace; skipping creation."
+else
+  echo "Applying OLM CRDs from $CRDS_MANIFEST..."
+  create_output=$(kubectl create -f "$CRDS_MANIFEST" 2>&1) || {
+    echo "$create_output"
+    diagnose_failure "OLM" "$create_output"
+    exit 1
+  }
+  echo "$create_output"
 
-chmod +x install.sh
-# The second argument makes upstream install.sh resolve crds.yaml/olm.yaml
-# under the local prefetched directory instead of the release URL.
-install_output=$(./install.sh "$OLM_VERSION" "$OLM_ASSETS_DIR" 2>&1) || {
-  echo "$install_output"
-  diagnose_failure "OLM" "$install_output"
-  exit 1
-}
-echo "$install_output"
+  echo "Waiting for OLM CRDs to become Established..."
+  wait_output=$(kubectl wait --for=condition=Established -f "$CRDS_MANIFEST" --timeout="${TIMEOUT}s" 2>&1) || {
+    echo "$wait_output"
+    diagnose_failure "OLM" "$wait_output"
+    exit 1
+  }
+  echo "$wait_output"
+
+  echo "Applying OLM manifests from $OLM_MANIFEST..."
+  create_output=$(kubectl create -f "$OLM_MANIFEST" 2>&1) || {
+    echo "$create_output"
+    diagnose_failure "OLM" "$create_output"
+    exit 1
+  }
+  echo "$create_output"
+fi
 
 echo "Waiting for OLM pods to be ready..."
 wait_for_pods_ready "olm" "OLM" "$TIMEOUT" --all || exit 1
+
+# The packageserver CSV reports Succeeded once the operator has reconciled it;
+# its pod being Ready is necessary but not always sufficient.
+echo "Waiting for packageserver CSV to reach Succeeded (timeout ${TIMEOUT}s)..."
+deadline=$((SECONDS + TIMEOUT))
+csv_phase=""
+while [ "$SECONDS" -lt "$deadline" ]; do
+  csv_phase=$(kubectl get csv -n olm packageserver -o jsonpath='{.status.phase}' 2>/dev/null || true)
+  if [ "$csv_phase" = "Succeeded" ]; then
+    break
+  fi
+  sleep 10
+done
+if [ "$csv_phase" != "Succeeded" ]; then
+  echo "::error::packageserver CSV did not reach Succeeded (last phase: ${csv_phase:-unknown})"
+  diagnose_failure "OLM" "packageserver CSV phase ${csv_phase:-unknown}"
+  exit 1
+fi
+echo "packageserver CSV reached Succeeded"
 
 pod_count=$(kubectl get pods --namespace=operators --no-headers 2>/dev/null | wc -l)
 if [ "$pod_count" -gt 0 ]; then
