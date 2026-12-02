@@ -48,7 +48,7 @@ if [ -z "$WORKER_NODES" ]; then
 fi
 
 # Apply labels to each worker node
-IFS=',' read -ra LABELS <<< "$LABELS_CSV"
+IFS=',' read -ra LABELS <<<"$LABELS_CSV"
 for NODE in $WORKER_NODES; do
   for LABEL in "${LABELS[@]}"; do
     LABEL=$(echo "$LABEL" | xargs)

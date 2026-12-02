@@ -22,19 +22,19 @@ if [ -f "${FILE_NAME}" ]; then
 fi
 
 # Generate the KinD configuration file
-cat > "${FILE_NAME}" <<EOF
+cat >"${FILE_NAME}" <<EOF
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 EOF
 
 # Add cluster name if provided and not the default
 if [ -n "${CLUSTER_NAME}" ] && [ "${CLUSTER_NAME}" != "kind" ]; then
-cat >> "${FILE_NAME}" <<EOF
+  cat >>"${FILE_NAME}" <<EOF
 name: ${CLUSTER_NAME}
 EOF
 fi
 
-cat >> "${FILE_NAME}" <<EOF
+cat >>"${FILE_NAME}" <<EOF
 networking:
   apiServerAddress: "${API_SERVER_ADDRESS}"
   apiServerPort: ${API_SERVER_PORT}
@@ -43,7 +43,7 @@ networking:
 EOF
 
 if [ "${INSTALL_LOCAL_REGISTRY}" = "true" ]; then
-cat >> "${FILE_NAME}" <<EOF
+  cat >>"${FILE_NAME}" <<EOF
 containerdConfigPatches:
 - |-
   [plugins."io.containerd.grpc.v1.cri".registry]
@@ -52,25 +52,25 @@ EOF
 fi
 
 # Generate the nodes section of the file
-cat >> "${FILE_NAME}" <<EOF
+cat >>"${FILE_NAME}" <<EOF
 nodes:
 EOF
 
 # Generate node section of the file
-for ((i=1; i<="${CONTROL_PLANE_NODES}"; i++)); do
-cat >> "${FILE_NAME}" <<EOF
+for ((i = 1; i <= "${CONTROL_PLANE_NODES}"; i++)); do
+  cat >>"${FILE_NAME}" <<EOF
   - role: control-plane
     image: "${DEFAULT_NODE_IMAGE}"
 EOF
 
   # Add extraPortMappings to control-plane nodes if specified
   if [ -n "${EXTRA_PORT_MAPPINGS:-}" ]; then
-    echo "    extraPortMappings:" >> "${FILE_NAME}"
-    IFS=',' read -ra MAPPINGS <<< "${EXTRA_PORT_MAPPINGS}"
+    echo "    extraPortMappings:" >>"${FILE_NAME}"
+    IFS=',' read -ra MAPPINGS <<<"${EXTRA_PORT_MAPPINGS}"
     for mapping in "${MAPPINGS[@]}"; do
       host_port="${mapping%%:*}"
       container_port="${mapping##*:}"
-      cat >> "${FILE_NAME}" <<EOF
+      cat >>"${FILE_NAME}" <<EOF
       - containerPort: ${container_port}
         hostPort: ${host_port}
         protocol: TCP
@@ -79,8 +79,8 @@ EOF
   fi
 done
 
-for ((i=1; i<="${NUM_WORKER_NODES}"; i++)); do
-cat >> "${FILE_NAME}" <<EOF
+for ((i = 1; i <= "${NUM_WORKER_NODES}"; i++)); do
+  cat >>"${FILE_NAME}" <<EOF
   - role: worker
     image: "${DEFAULT_NODE_IMAGE}"
 EOF

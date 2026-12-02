@@ -26,7 +26,7 @@ docker network ls --filter type=custom -q | xargs -r docker network rm || true
 docker system prune -af --volumes || true
 
 echo "=== Comprehensive containerd cleanup ==="
-if command -v ctr &> /dev/null; then
+if command -v ctr &>/dev/null; then
   # Clean all namespaces
   for ns in $(sudo ctr namespace ls -q); do
     echo "Cleaning namespace: $ns"

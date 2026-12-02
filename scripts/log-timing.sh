@@ -14,8 +14,8 @@ QUICK_K8S_TIMING_FILE="${QUICK_K8S_TIMING_FILE:-/tmp/quick-k8s-timing.log}"
 
 # Initialize the timing system. Call once at the start of the action.
 init_timing() {
-  : > "$QUICK_K8S_TIMING_FILE"
-  date +%s > /tmp/quick-k8s-start-time
+  : >"$QUICK_K8S_TIMING_FILE"
+  date +%s >/tmp/quick-k8s-start-time
 }
 
 # Record the start of a timed step.
@@ -25,7 +25,7 @@ start_timer() {
   local step_name="$1"
   local start_time
   start_time=$(date +%s)
-  echo "STARTED|${step_name}|${start_time}" >> "$QUICK_K8S_TIMING_FILE"
+  echo "STARTED|${step_name}|${start_time}" >>"$QUICK_K8S_TIMING_FILE"
 }
 
 # Record the end of a timed step and print the elapsed time.
@@ -50,7 +50,7 @@ end_timer() {
   formatted=$(format_duration "$duration")
 
   # Record the completed timing
-  echo "COMPLETED|${step_name}|${start_time}|${end_time}|${duration}" >> "$QUICK_K8S_TIMING_FILE"
+  echo "COMPLETED|${step_name}|${start_time}|${end_time}|${duration}" >>"$QUICK_K8S_TIMING_FILE"
 
   echo "[${formatted}] ${step_name} completed"
 }
@@ -106,14 +106,14 @@ print_timing_summary() {
     if [ "$len" -gt "$max_len" ]; then
       max_len=$len
     fi
-  done <<< "$completed_lines"
+  done <<<"$completed_lines"
 
   # Print each step timing
   while IFS='|' read -r _ step_name _ _ duration; do
     local formatted
     formatted=$(format_duration "$duration")
     printf "  %-${max_len}s  %s\n" "$step_name" "$formatted"
-  done <<< "$completed_lines"
+  done <<<"$completed_lines"
 
   # Print total action time
   if [ -n "$total_duration" ]; then
@@ -138,13 +138,13 @@ print_timing_summary() {
         local formatted
         formatted=$(format_duration "$duration")
         echo "| ${step_name} | ${formatted} |"
-      done <<< "$completed_lines"
+      done <<<"$completed_lines"
       if [ -n "$total_duration" ]; then
         local total_formatted
         total_formatted=$(format_duration "$total_duration")
         echo "| **Total action time** | **${total_formatted}** |"
       fi
-    } >> "$GITHUB_STEP_SUMMARY"
+    } >>"$GITHUB_STEP_SUMMARY"
   fi
 
   # Clean up timing files

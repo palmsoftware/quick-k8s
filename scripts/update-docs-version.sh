@@ -110,13 +110,13 @@ while IFS= read -r -d '' file; do
   tmp=$(mktemp)
   # shellcheck disable=SC2016  # \1/\2 are sed backreferences, not shell expansions
   sed -E "s|^([[:space:]]*${field}:[[:space:]]*)${old_re}([[:space:]]*(#.*)?)\$|\\1${new_version}\\2|" \
-    "$file" > "$tmp"
+    "$file" >"$tmp"
   if cmp -s "$file" "$tmp"; then
     rm -f "$tmp"
     continue
   fi
   # Overwrite in place so file mode and ownership are preserved.
-  cat "$tmp" > "$file"
+  cat "$tmp" >"$file"
   rm -f "$tmp"
   echo "Updated ${field} ${old_version} -> ${new_version} in ${file}"
 done < <(collect_files "$@")

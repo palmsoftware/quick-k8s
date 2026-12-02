@@ -98,4 +98,3 @@ cp kind /tmp/kind-binary
 sudo mv kind /usr/local/bin/
 
 echo "✅ KinD ${VERSION} installed successfully"
-

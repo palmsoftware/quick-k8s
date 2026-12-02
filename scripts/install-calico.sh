@@ -29,8 +29,8 @@ curl -fsSL "$CALICO_URL" -o "$MANIFEST_FILE"
 
 if [ "$IP_FAMILY" != "ipv4" ]; then
   # Detect the cluster's IPv6 pod CIDR for the Calico IPv6 pool.
-  ALL_CIDRS=$(kubectl get cm -n kube-system kubeadm-config -o yaml 2>/dev/null \
-    | grep podSubnet | awk '{print $2}' | tr ',' '\n' || true)
+  ALL_CIDRS=$(kubectl get cm -n kube-system kubeadm-config -o yaml 2>/dev/null |
+    grep podSubnet | awk '{print $2}' | tr ',' '\n' || true)
   IPV6_POD_CIDR=""
   for cidr in $ALL_CIDRS; do
     if [[ "$cidr" == *:* ]]; then
@@ -134,11 +134,11 @@ fi
 echo "Waiting for calico-kube-controllers to be ready..."
 wait_output=$(kubectl rollout status deployment/calico-kube-controllers \
   -n kube-system --timeout="${TIMEOUT}s" 2>&1) || {
-  echo "$wait_output"
-  dump_pod_status "kube-system" "Calico"
-  diagnose_failure "Calico" "$wait_output"
-  exit 1
-}
+    echo "$wait_output"
+    dump_pod_status "kube-system" "Calico"
+    diagnose_failure "Calico" "$wait_output"
+    exit 1
+  }
 echo "$wait_output"
 
 kubectl get pods -n kube-system -l k8s-app=calico-node

@@ -125,21 +125,21 @@ run() {
     *)
       show_help
       exit 0
+      ;;
   esac
 
 }
 
-check_root(){
+check_root() {
 
-  if [ "${USEROVERRIDE}" != "true" ] && [ "$EUID" -ne 0 ];
-  then
-      echo "This command requires root access to run."
-      exit 1
+  if [ "${USEROVERRIDE}" != "true" ] && [ "$EUID" -ne 0 ]; then
+    echo "This command requires root access to run."
+    exit 1
   fi
 
 }
 
-check_prereq(){
+check_prereq() {
 
   if ! retry_with_backoff 3 10 curl -f --silent --output /dev/null "${MIRROR_DOMAIN}${MIRROR_PATH}/ocp/stable/release.txt"; then
     echo "::error::Mirror ${MIRROR_DOMAIN} is unreachable. Internet access is required." >&2
@@ -148,7 +148,7 @@ check_prereq(){
 
 }
 
-restore(){
+restore() {
 
   if [[ "$1" == "" ]]; then
     VERSION=$(release_name "${MIRROR_DOMAIN}${MIRROR_PATH}/ocp/$2/release.txt") || exit 1
@@ -156,8 +156,7 @@ restore(){
     VERSION=$(release_name "${MIRROR_DOMAIN}${MIRROR_PATH}/ocp/$2-$1/release.txt") || exit 1
   fi
 
-  if ls "${BIN_PATH}/oc.${VERSION}.bak" 1> /dev/null 2>&1 && ls "${BIN_PATH}/openshift-install.${VERSION}.bak" 1> /dev/null 2>&1 && ls "${BIN_PATH}/kubectl.${VERSION}.bak" 1> /dev/null 2>&1
-  then
+  if ls "${BIN_PATH}/oc.${VERSION}.bak" 1>/dev/null 2>&1 && ls "${BIN_PATH}/openshift-install.${VERSION}.bak" 1>/dev/null 2>&1 && ls "${BIN_PATH}/kubectl.${VERSION}.bak" 1>/dev/null 2>&1; then
     if [ -t 0 ]; then
       read -rp "Found backup of version ${VERSION}. Restore?
       $(echo -e "\nY/N? ")"
@@ -177,10 +176,9 @@ restore(){
 
 }
 
-restore_version(){
+restore_version() {
 
-  if ls "${BIN_PATH}/oc.${1}.bak" 1> /dev/null 2>&1 && ls "${BIN_PATH}/openshift-install.${1}.bak" 1> /dev/null 2>&1 && ls "${BIN_PATH}/kubectl.${1}.bak" 1> /dev/null 2>&1
-  then
+  if ls "${BIN_PATH}/oc.${1}.bak" 1>/dev/null 2>&1 && ls "${BIN_PATH}/openshift-install.${1}.bak" 1>/dev/null 2>&1 && ls "${BIN_PATH}/kubectl.${1}.bak" 1>/dev/null 2>&1; then
     if [ ! -t 0 ]; then
       echo "Found backup of version $1, skipping restore (non-interactive)"
       return 0
@@ -199,7 +197,7 @@ restore_version(){
 
 }
 
-version_info(){
+version_info() {
 
   if [[ $1 =~ ^4+\.[0-9]+\.[0-9]+$ ]]; then
     releasetext="${MIRROR_DOMAIN}${MIRROR_PATH}/ocp/$1/release.txt"
@@ -299,10 +297,10 @@ nightly() {
   if [[ "$1" == "" ]]; then
     VERSION=$(release_name "${MIRROR_DOMAIN}${MIRROR_PATH}/ocp-dev-preview/latest/release.txt") || exit 1
     CUR_VERSION=$(oc version 2>/dev/null | grep Client | sed -e 's/Client Version: //' || true)
-      if [ "$VERSION" == "$CUR_VERSION" ] && command -v kubectl >/dev/null 2>&1; then
-        echo "${VERSION} is installed."
-        exit 0
-      fi
+    if [ "$VERSION" == "$CUR_VERSION" ] && command -v kubectl >/dev/null 2>&1; then
+      echo "${VERSION} is installed."
+      exit 0
+    fi
 
     CLIENT="${MIRROR_DOMAIN}${MIRROR_PATH}/ocp-dev-preview/latest/openshift-client-${OS}.tar.gz"
     INSTALL="${MIRROR_DOMAIN}${MIRROR_PATH}/ocp-dev-preview/latest/openshift-install-${OS}.tar.gz"
@@ -321,28 +319,27 @@ nightly() {
 
 }
 
-download(){
+download() {
 
-echo "Downloading ${1##*/}..."
-retry_with_backoff 3 10 curl -L -f --progress-bar -o "/tmp/${1##*/}" "$1"
-echo "Download Complete."
-download_and_verify_checksum "/tmp/${1##*/}" "${1}.sha256" || exit 1
+  echo "Downloading ${1##*/}..."
+  retry_with_backoff 3 10 curl -L -f --progress-bar -o "/tmp/${1##*/}" "$1"
+  echo "Download Complete."
+  download_and_verify_checksum "/tmp/${1##*/}" "${1}.sha256" || exit 1
 
-echo "Downloading ${2##*/}..."
-retry_with_backoff 3 10 curl -L -f --progress-bar -o "/tmp/${2##*/}" "$2"
-echo "Download Complete."
-download_and_verify_checksum "/tmp/${2##*/}" "${2}.sha256" || exit 1
+  echo "Downloading ${2##*/}..."
+  retry_with_backoff 3 10 curl -L -f --progress-bar -o "/tmp/${2##*/}" "$2"
+  echo "Download Complete."
+  download_and_verify_checksum "/tmp/${2##*/}" "${2}.sha256" || exit 1
 
-backup extract
+  backup extract
 
 }
 
 backup() {
 
   CUR_VERSION=$(oc version 2>/dev/null | grep Client | sed -e 's/Client Version: //' || true)
-  if [[ -f "${BIN_PATH}/oc" ]] && [[ -f "${BIN_PATH}/openshift-install" ]] && [[ -f "${BIN_PATH}/kubectl" ]]
-  then
-      for i in openshift-install oc kubectl; do mv "$(which "$i")" "${BIN_PATH}/${i}.${CUR_VERSION}.bak"; done
+  if [[ -f "${BIN_PATH}/oc" ]] && [[ -f "${BIN_PATH}/openshift-install" ]] && [[ -f "${BIN_PATH}/kubectl" ]]; then
+    for i in openshift-install oc kubectl; do mv "$(which "$i")" "${BIN_PATH}/${i}.${CUR_VERSION}.bak"; done
   fi
 
   if [[ "$1" == "extract" ]]; then
@@ -356,7 +353,7 @@ extract() {
   echo -e "\nExtracting oc and kubectl from $(echo "$CLIENT" | awk -F/ '{ print $NF }') to ${BIN_PATH}"
   tar -zxf "/tmp/$(echo "$CLIENT" | awk -F/ '{ print $NF }')" -C "${BIN_PATH}"
   echo -e "\nExtracting openshift-install from $(echo "$INSTALL" | awk -F/ '{ print $NF }') to ${BIN_PATH}"
-  tar -zxf "/tmp/$(echo "$INSTALL" | awk -F/ '{ print $NF}' )" -C "${BIN_PATH}"
+  tar -zxf "/tmp/$(echo "$INSTALL" | awk -F/ '{ print $NF}')" -C "${BIN_PATH}"
 
   if [[ "$1" == "cleanup" ]]; then
     cleanup
@@ -396,70 +393,64 @@ cleanup() {
 
 remove_old_ver() {
 
-  if ls "${BIN_PATH}"/oc*bak 1> /dev/null 2>&1 && ls "${BIN_PATH}"/openshift-install*bak 1> /dev/null 2>&1 && ls "${BIN_PATH}"/kubectl*bak 1> /dev/null 2>&1
-  then
-  if [ ! -t 0 ]; then
-    echo "Removing old version backups (non-interactive)"
-    for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}"/$i*bak 2>/dev/null; done
-    exit 0
-  fi
-  read -rp "Delete the following files?
+  if ls "${BIN_PATH}"/oc*bak 1>/dev/null 2>&1 && ls "${BIN_PATH}"/openshift-install*bak 1>/dev/null 2>&1 && ls "${BIN_PATH}"/kubectl*bak 1>/dev/null 2>&1; then
+    if [ ! -t 0 ]; then
+      echo "Removing old version backups (non-interactive)"
+      for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}"/$i*bak 2>/dev/null; done
+      exit 0
+    fi
+    read -rp "Delete the following files?
 $(echo -e "\n")
 $(for i in oc kubectl openshift-install; do ls -1 "${BIN_PATH}"/$i*bak 2>/dev/null; done)
 $(echo -e "\nY/N? ")"
 
-  if [[ $REPLY =~ ^[Yy]$ ]]
-  then
-    for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}"/$i*bak 2>/dev/null; done
-    exit 0
-  elif [[ $REPLY =~ ^[Nn]$ ]]
-  then
-    exit 0
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+      for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}"/$i*bak 2>/dev/null; done
+      exit 0
+    elif [[ $REPLY =~ ^[Nn]$ ]]; then
+      exit 0
+    else
+      echo "Invalid response."
+      exit 1
+    fi
   else
-    echo "Invalid response."
-    exit 1
+    echo "No previous versions found."
+    exit 0
   fi
-else
-  echo "No previous versions found."
-  exit 0
-fi
 
 }
 
-uninstall(){
+uninstall() {
 
   check_root
 
-	if ls "${BIN_PATH}"/oc 1> /dev/null 2>&1 && ls "${BIN_PATH}"/openshift-install 1> /dev/null 2>&1 && ls "${BIN_PATH}"/kubectl 1> /dev/null 2>&1
-  then
-  if [ ! -t 0 ]; then
-    echo "Uninstalling oc tools (non-interactive)"
-    for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}"/$i*bak 2>/dev/null; done
-    for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}/$i" 2>/dev/null; done
-    exit 0
-  fi
-  read -rp "Delete the following files?
+  if ls "${BIN_PATH}"/oc 1>/dev/null 2>&1 && ls "${BIN_PATH}"/openshift-install 1>/dev/null 2>&1 && ls "${BIN_PATH}"/kubectl 1>/dev/null 2>&1; then
+    if [ ! -t 0 ]; then
+      echo "Uninstalling oc tools (non-interactive)"
+      for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}"/$i*bak 2>/dev/null; done
+      for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}/$i" 2>/dev/null; done
+      exit 0
+    fi
+    read -rp "Delete the following files?
 $(echo -e "\n")
 $(for i in oc kubectl openshift-install; do ls -1 "${BIN_PATH}/$i" 2>/dev/null; done)
 $(for i in oc kubectl openshift-install; do ls -1 "${BIN_PATH}"/$i*bak 2>/dev/null; done)
 $(echo -e "\nY/N? ")"
 
-  if [[ $REPLY =~ ^[Yy]$ ]]
-  then
-    for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}"/$i*bak 2>/dev/null; done
-    for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}/$i" 2>/dev/null; done
-    exit 0
-  elif [[ $REPLY =~ ^[Nn]$ ]]
-  then
-    exit 0
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+      for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}"/$i*bak 2>/dev/null; done
+      for i in oc kubectl openshift-install; do rm -f "${BIN_PATH}/$i" 2>/dev/null; done
+      exit 0
+    elif [[ $REPLY =~ ^[Nn]$ ]]; then
+      exit 0
+    else
+      echo "Invalid response."
+      exit 1
+    fi
   else
-    echo "Invalid response."
-    exit 1
+    echo "No versions found."
+    exit 0
   fi
-else
-  echo "No versions found."
-  exit 0
-fi
 
 }
 
@@ -467,35 +458,35 @@ show_ver() {
 
   local oc_version=""
   if which oc &>/dev/null; then
-      echo -e "\noc version: $(oc version 2>/dev/null | grep Client | sed -e 's/Client Version: //' || true)"
-      oc_version=$(oc version 2>/dev/null | grep Client | sed -e 's/Client Version: //' | cut -d. -f2 || true)
+    echo -e "\noc version: $(oc version 2>/dev/null | grep Client | sed -e 's/Client Version: //' || true)"
+    oc_version=$(oc version 2>/dev/null | grep Client | sed -e 's/Client Version: //' | cut -d. -f2 || true)
   else
-      echo "::error::Error getting oc version. Please rerun script." >&2
+    echo "::error::Error getting oc version. Please rerun script." >&2
   fi
 
   if [ "${oc_version:-0}" -lt 15 ]; then
     if which kubectl &>/dev/null; then
-        echo -e "\nkubectl version: $(kubectl version --client | grep -o "GitVersion:.*" | cut -d, -f1)"
+      echo -e "\nkubectl version: $(kubectl version --client | grep -o "GitVersion:.*" | cut -d, -f1)"
     else
-        echo "::error::Error getting kubectl version. Please rerun script." >&2
+      echo "::error::Error getting kubectl version. Please rerun script." >&2
     fi
   else
-      if which kubectl &>/dev/null; then
-        echo -e "\nkubectl version: $(kubectl version --client | grep -o "Client Version:.*" | cut -d: -f2 | sed -e 's/ //')"
+    if which kubectl &>/dev/null; then
+      echo -e "\nkubectl version: $(kubectl version --client | grep -o "Client Version:.*" | cut -d: -f2 | sed -e 's/ //')"
     else
-        echo "::error::Error getting kubectl version. Please rerun script." >&2
+      echo "::error::Error getting kubectl version. Please rerun script." >&2
     fi
   fi
 
   if which openshift-install &>/dev/null; then
-      echo -e "\nopenshift-install version: $(openshift-install version | grep openshift-install | sed -e 's/openshift-install //')"
+    echo -e "\nopenshift-install version: $(openshift-install version | grep openshift-install | sed -e 's/openshift-install //')"
   else
-      echo "::error::Error getting openshift-install version. Please rerun script." >&2
+    echo "::error::Error getting openshift-install version. Please rerun script." >&2
   fi
 
 }
 
-cli(){
+cli() {
 
   case "$1" in
     butane)
@@ -523,68 +514,55 @@ cli(){
 
 }
 
-cli_path(){
+cli_path() {
 
-  if [[ "$1" == "help" ]]
-  then
+  if [[ "$1" == "help" ]]; then
     echo "Please enter butane, coreos-installer, helm, kam, odo, or serverless."
     exit 0
   fi
 
-  if [[ "$1" == "butane" ]]
-  then
-    if [ "$ARCH" == "x86_64" ]
-    then
+  if [[ "$1" == "butane" ]]; then
+    if [ "$ARCH" == "x86_64" ]; then
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/butane/latest/butane-amd64"
     else
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/butane/latest/butane-${ARCH}"
     fi
   fi
 
-  if [[ "$1" == "coreos-installer" ]]
-  then
-    if [ "$ARCH" == "x86_64" ]
-      then
-        MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/coreos-installer/latest/coreos-installer_amd64"
-      else
-        MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/coreos-installer/latest/coreos-installer_$ARCH"
+  if [[ "$1" == "coreos-installer" ]]; then
+    if [ "$ARCH" == "x86_64" ]; then
+      MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/coreos-installer/latest/coreos-installer_amd64"
+    else
+      MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/coreos-installer/latest/coreos-installer_$ARCH"
     fi
   fi
 
-  if [[ "$1" == "helm" ]]
-  then
-    if [ "$ARCH" == "x86_64" ]
-    then
+  if [[ "$1" == "helm" ]]; then
+    if [ "$ARCH" == "x86_64" ]; then
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/helm/latest/helm-linux-amd64"
     else
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/helm/latest/helm-linux-${ARCH}"
     fi
   fi
 
-  if [[ "$1" == "kam" ]]
-  then
-    if [ "$ARCH" == "x86_64" ]
-    then
+  if [[ "$1" == "kam" ]]; then
+    if [ "$ARCH" == "x86_64" ]; then
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/kam/latest/kam-linux-amd64"
     else
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/kam/latest/kam-linux-${ARCH}"
     fi
   fi
 
-  if [[ "$1" == "odo" ]]
-  then
-    if [ "$ARCH" == "x86_64" ]
-    then
+  if [[ "$1" == "odo" ]]; then
+    if [ "$ARCH" == "x86_64" ]; then
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/odo/latest/odo-linux-amd64"
     else
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/odo/latest/odo-linux-${ARCH}"
     fi
   fi
 
-  if [[ "$1" == "serverless" ]]
-  then
-    if [ "$ARCH" == "x86_64" ]
-    then
+  if [[ "$1" == "serverless" ]]; then
+    if [ "$ARCH" == "x86_64" ]; then
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/serverless/latest/kn-linux-amd64.tar.gz"
     else
       MIRROR_CLI_PATH="${MIRROR_DOMAIN}/pub/openshift-v4/clients/serverless/latest/kn-linux-${ARCH}.tar.gz"
@@ -595,28 +573,28 @@ cli_path(){
 
 }
 
-download_cli(){
+download_cli() {
 
-check_root
+  check_root
 
-filename="${1##*/}"
-echo "Downloading $filename..."
-retry_with_backoff 3 10 curl -L -f --progress-bar -o "/tmp/$filename" "$1"
-echo "Download Complete."
+  filename="${1##*/}"
+  echo "Downloading $filename..."
+  retry_with_backoff 3 10 curl -L -f --progress-bar -o "/tmp/$filename" "$1"
+  echo "Download Complete."
 
-if [[ "$2" == "serverless" ]]; then
-  tar -zxf "/tmp/$(echo "$1" | awk -F/ '{ print $NF }')" -C "${BIN_PATH}"
-  rm "/tmp/$(echo "$1" | awk -F/ '{ print $NF }')"
-else
-  cp "/tmp/$(echo "$1" | awk -F/ '{ print $NF }')" "${BIN_PATH}"
-  chmod +x "${BIN_PATH}/$filename"
-fi
+  if [[ "$2" == "serverless" ]]; then
+    tar -zxf "/tmp/$(echo "$1" | awk -F/ '{ print $NF }')" -C "${BIN_PATH}"
+    rm "/tmp/$(echo "$1" | awk -F/ '{ print $NF }')"
+  else
+    cp "/tmp/$(echo "$1" | awk -F/ '{ print $NF }')" "${BIN_PATH}"
+    chmod +x "${BIN_PATH}/$filename"
+  fi
 
 }
 
 show_help() {
 
-cat  << ENDHELP
+  cat <<ENDHELP
 USAGE: $(basename "$0")
 install-oc-tools is a small script that will download the latest, stable, fast, nightly,
 or specified version of the oc command line tools, kubectl, and openshift-install.

@@ -88,11 +88,11 @@ wait_output=$(kubectl wait --for=condition=ready pod \
   --all \
   --namespace=istio-system \
   --timeout="${TIMEOUT}s" 2>&1) || {
-  echo "$wait_output"
-  dump_pod_status "istio-system" "Istio"
-  diagnose_failure "Istio" "$wait_output"
-  exit 1
-}
+    echo "$wait_output"
+    dump_pod_status "istio-system" "Istio"
+    diagnose_failure "Istio" "$wait_output"
+    exit 1
+  }
 echo "$wait_output"
 
 # Show Istio status
