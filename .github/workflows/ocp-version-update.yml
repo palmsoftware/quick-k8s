@@ -95,8 +95,7 @@ jobs:
             echo "$latest"
           }
 
-          version=$(find_latest_ocp_version)
-          if [ $? -ne 0 ] || [ -z "$version" ]; then
+          if ! version=$(find_latest_ocp_version) || [ -z "$version" ]; then
             echo "Error: Could not determine latest OCP GA version"
             exit 1
           fi
@@ -108,7 +107,7 @@ jobs:
           fi
 
           echo "Successfully determined latest OCP GA version: $version"
-          echo "ocp_version=$version" >> $GITHUB_OUTPUT
+          echo "ocp_version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Update default ocpReleaseLevel in action.yml
         id: update_version
@@ -133,7 +132,7 @@ jobs:
 
           if ! ./scripts/is-version-newer.sh "$current_version" "$version"; then
             echo "OCP candidate $version is not newer than current release level $current_version"
-            echo "updated=false" >> $GITHUB_OUTPUT
+            echo "updated=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -142,7 +141,7 @@ jobs:
           rm action.yml.bak
 
           echo "Successfully updated OCP release level from $current_version to $version"
-          echo "updated=true" >> $GITHUB_OUTPUT
+          echo "updated=true" >> "$GITHUB_OUTPUT"
 
       - name: Create Pull Request
         if: steps.update_version.outputs.updated == 'true'

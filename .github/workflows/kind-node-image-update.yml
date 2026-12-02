@@ -38,9 +38,7 @@ jobs:
               while [ -n "$url" ] && [ "$url" != "null" ]; do
                 page=$((page + 1))
                 echo "  Fetching page $page..."
-                response=$(curl -s --max-time 30 "$url")
-
-                if [ $? -ne 0 ] || [ -z "$response" ]; then
+                if ! response=$(curl -s --max-time 30 "$url") || [ -z "$response" ]; then
                   echo "  API call failed on page $page"
                   break
                 fi
@@ -61,8 +59,8 @@ jobs:
                 if [ -n "$digest" ]; then
                   image="kindest/node:${latest_tag}@${digest}"
                   echo "Successfully determined latest node image: $image"
-                  echo "image=$image" >> $GITHUB_OUTPUT
-                  echo "tag=$latest_tag" >> $GITHUB_OUTPUT
+                  echo "image=$image" >> "$GITHUB_OUTPUT"
+                  echo "tag=$latest_tag" >> "$GITHUB_OUTPUT"
                   return 0
                 else
                   echo "Could not get digest for tag '$latest_tag'"
@@ -109,14 +107,14 @@ jobs:
           if [ -n "$current_tag" ] && ! ./scripts/is-version-newer.sh "$current_tag" "${{ steps.get_image.outputs.tag }}"; then
             if [ "$current_tag" != "${{ steps.get_image.outputs.tag }}" ]; then
               echo "KinD node image candidate ${{ steps.get_image.outputs.tag }} is lower than current tag $current_tag"
-              echo "updated=false" >> $GITHUB_OUTPUT
+              echo "updated=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           fi
 
           if [ "$current_image" = "$new_image" ]; then
             echo "Node image is already up to date"
-            echo "updated=false" >> $GITHUB_OUTPUT
+            echo "updated=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -128,7 +126,7 @@ jobs:
           echo "  $current_image"
           echo "to:"
           echo "  $new_image"
-          echo "updated=true" >> $GITHUB_OUTPUT
+          echo "updated=true" >> "$GITHUB_OUTPUT"
 
       - name: Create Pull Request
         if: steps.update_image.outputs.updated == 'true'

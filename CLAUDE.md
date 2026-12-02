@@ -23,6 +23,9 @@ make test
 # Check lint/test tool installation
 make tool-precheck
 
+# Run actionlint on .github/workflows (if installed)
+make lint-action
+
 # Clean temporary files
 make clean
 ```
@@ -103,6 +106,7 @@ K8S_VERSION=$(echo "$NODE_IMAGE" | sed -E 's/.*:([^@]+)@.*/\1/')
 ### `pre-main.yml` - Primary CI
 - Triggers: Push to main, PRs, manual dispatch
 - **Lint job blocks all other jobs** - Must pass before tests run
+- Lint job installs pinned shellcheck and actionlint, then runs `make lint`, `make lint-action` and `make test`
 - `run-quick-k8s`: the full matrix — 6 OS (ubuntu-{22,24,26}.04 × {x86,arm}) × 2 providers (KinD, Minikube) — with OLM, Istio (minimal) and cert-manager enabled
 - Feature jobs (`ubuntu-24.04` only): local registry (both providers), CNI skip, Calico dual-stack, custom KinD config, input validation, cert-manager, ingress-nginx, cluster name, worker node labels, metrics-server, operator-sdk, cluster monitoring, MetalLB, Cilium
 

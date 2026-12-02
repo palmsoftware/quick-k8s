@@ -59,7 +59,7 @@ jobs:
 
               if [ -n "$version" ]; then
                 echo "Successfully selected highest stable OLM version: $version"
-                echo "olm_version=$version" >> $GITHUB_OUTPUT
+                echo "olm_version=$version" >> "$GITHUB_OUTPUT"
                 return 0
               fi
 
@@ -94,7 +94,7 @@ jobs:
           current_version=$(grep -A2 "olmVersion:" action.yml | grep "default:" | sed "s/.*default: *'\(.*\)'/\1/")
           if ! ./scripts/is-version-newer.sh "$current_version" "$version"; then
             echo "OLM candidate $version is not newer than current version $current_version"
-            echo "updated=false" >> $GITHUB_OUTPUT
+            echo "updated=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -103,7 +103,7 @@ jobs:
           rm action.yml.bak
 
           echo "Successfully updated OLM version from $current_version to $version"
-          echo "updated=true" >> $GITHUB_OUTPUT
+          echo "updated=true" >> "$GITHUB_OUTPUT"
 
       - name: Create Pull Request
         if: steps.update_version.outputs.updated == 'true'
