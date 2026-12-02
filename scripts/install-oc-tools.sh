@@ -324,12 +324,14 @@ download() {
   echo "Downloading ${1##*/}..."
   retry_with_backoff 3 10 curl -L -f --progress-bar -o "/tmp/${1##*/}" "$1"
   echo "Download Complete."
-  download_and_verify_checksum "/tmp/${1##*/}" "${1}.sha256" || exit 1
+  # The mirror does not publish per-file .sha256 companions; it publishes a
+  # single sha256sum.txt listing every artifact.
+  download_and_verify_checksum "/tmp/${1##*/}" "${1%/*}/sha256sum.txt" "${1##*/}" || exit 1
 
   echo "Downloading ${2##*/}..."
   retry_with_backoff 3 10 curl -L -f --progress-bar -o "/tmp/${2##*/}" "$2"
   echo "Download Complete."
-  download_and_verify_checksum "/tmp/${2##*/}" "${2}.sha256" || exit 1
+  download_and_verify_checksum "/tmp/${2##*/}" "${2%/*}/sha256sum.txt" "${2##*/}" || exit 1
 
   backup extract
 

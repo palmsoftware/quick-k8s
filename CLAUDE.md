@@ -148,6 +148,16 @@ All version inputs are validated:
 - GitHub API validation to confirm release exists
 - Retry logic for flaky API calls
 
+### Checksum verification
+
+`scripts/verify-checksum.sh` fails the build when a checksum file cannot be
+downloaded, the expected binary entry is missing, or the checksum cannot be
+parsed — blocking the "suppress the checksum fetch" bypass. The checksum fetch
+is retried for transient network errors before failing. Set
+`VERIFY_CHECKSUMS=false` for an explicit (discouraged) opt-out. OLM is
+installed from pinned release manifests rather than a downloaded `install.sh`,
+so it needs no script checksum.
+
 ## Release Process
 
 - Semantic versioning (v0.0.x)

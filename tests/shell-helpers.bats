@@ -173,31 +173,40 @@ checksum_for() {
   [[ "$output" == *"Checksum verification failed"* ]]
 }
 
-@test "download_and_verify_checksum warns and skips when the checksum cannot be downloaded" {
+@test "download_and_verify_checksum fails when the checksum cannot be downloaded" {
   printf 'test binary contents\n' > "$TEST_TMPDIR/binary"
 
   run download_and_verify_checksum "$TEST_TMPDIR/binary" "file://$TEST_TMPDIR/missing"
 
-  [ "$status" -eq 0 ]
+  [ "$status" -eq 1 ]
   [[ "$output" == *"Could not download checksum file"* ]]
 }
 
-@test "download_and_verify_checksum warns and skips when no binary entry matches" {
+@test "download_and_verify_checksum fails when no binary entry matches" {
   printf 'test binary contents\n' > "$TEST_TMPDIR/binary"
   printf '%064d  another-binary\n' 0 > "$TEST_TMPDIR/checksums"
 
   run download_and_verify_checksum "$TEST_TMPDIR/binary" "file://$TEST_TMPDIR/checksums" test-binary
 
-  [ "$status" -eq 0 ]
+  [ "$status" -eq 1 ]
   [[ "$output" == *"No checksum entry found for test-binary"* ]]
 }
 
-@test "download_and_verify_checksum warns and skips when checksum data is empty" {
+@test "download_and_verify_checksum fails when checksum data is empty" {
   printf 'test binary contents\n' > "$TEST_TMPDIR/binary"
   : > "$TEST_TMPDIR/checksum"
 
   run download_and_verify_checksum "$TEST_TMPDIR/binary" "file://$TEST_TMPDIR/checksum"
 
-  [ "$status" -eq 0 ]
+  [ "$status" -eq 1 ]
   [[ "$output" == *"Could not parse checksum"* ]]
+}
+
+@test "download_and_verify_checksum honors the VERIFY_CHECKSUMS=false opt-out" {
+  printf 'test binary contents\n' > "$TEST_TMPDIR/binary"
+
+  VERIFY_CHECKSUMS=false run download_and_verify_checksum "$TEST_TMPDIR/binary" "file://$TEST_TMPDIR/missing"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Checksum verification disabled"* ]]
 }
