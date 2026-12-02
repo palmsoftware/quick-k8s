@@ -360,21 +360,36 @@ runs:
         echo "::error::Invalid API server address: $ADDR. Must be a valid IPv4 or IPv6 address."
         exit 1
 
-    - name: Validate KinD version input
-      if: ${{ inputs.clusterProvider == 'kind' }}
+    - name: Validate component versions (parallel)
       shell: bash
       env:
         GITHUB_TOKEN: ${{ github.token }}
+        CLUSTER_PROVIDER: ${{ inputs.clusterProvider }}
+        DISABLE_DEFAULT_CNI: ${{ inputs.disableDefaultCni }}
+        CNI_PLUGIN: ${{ inputs.cniPlugin }}
+        INSTALL_CALICO: ${{ inputs.installCalico }}
+        INSTALL_ISTIO: ${{ inputs.installIstio }}
+        INSTALL_OLM: ${{ inputs.installOLM }}
+        INSTALL_CERT_MANAGER: ${{ inputs.installCertManager }}
+        INSTALL_INGRESS_NGINX: ${{ inputs.installIngressNginx }}
+        INSTALL_METRICS_SERVER: ${{ inputs.installMetricsServer }}
+        INSTALL_METALLB: ${{ inputs.installMetalLB }}
+        INSTALL_OPERATOR_SDK: ${{ inputs.installOperatorSdk }}
+        ENABLE_CLUSTER_MONITORING: ${{ inputs.enableClusterMonitoring }}
         KIND_VERSION: ${{ inputs.kindVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "KinD" "kubernetes-sigs/kind" "$KIND_VERSION"
-
-    - name: Validate Minikube version input
-      if: ${{ inputs.clusterProvider == 'minikube' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
         MINIKUBE_VERSION: ${{ inputs.minikubeVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "Minikube" "kubernetes/minikube" "$MINIKUBE_VERSION"
+        CALICO_VERSION: ${{ inputs.calicoVersion }}
+        CILIUM_VERSION: ${{ inputs.ciliumVersion }}
+        ISTIO_VERSION: ${{ inputs.istioVersion }}
+        OLM_VERSION: ${{ inputs.olmVersion }}
+        CERT_MANAGER_VERSION: ${{ inputs.certManagerVersion }}
+        INGRESS_NGINX_VERSION: ${{ inputs.ingressNginxVersion }}
+        METRICS_SERVER_VERSION: ${{ inputs.metricsServerVersion }}
+        METALLB_VERSION: ${{ inputs.metalLBVersion }}
+        OPERATOR_SDK_VERSION: ${{ inputs.operatorSdkVersion }}
+        KUBE_PROMETHEUS_VERSION: ${{ inputs.kubePrometheusVersion }}
+        THANOS_VERSION: ${{ inputs.thanosVersion }}
+      run: ${{ github.action_path }}/scripts/validate-all-versions.sh
 
     - name: Validate minikubeDriver input
       if: ${{ inputs.clusterProvider == 'minikube' }}
@@ -388,22 +403,6 @@ runs:
           exit 1
         fi
 
-    - name: Validate Calico version input
-      if: ${{ inputs.disableDefaultCni == 'true' && inputs.cniPlugin == 'calico' && inputs.installCalico != 'false' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        CALICO_VERSION: ${{ inputs.calicoVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "Calico" "projectcalico/calico" "$CALICO_VERSION"
-
-    - name: Validate Cilium version input
-      if: ${{ inputs.disableDefaultCni == 'true' && inputs.cniPlugin == 'cilium' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        CILIUM_VERSION: ${{ inputs.ciliumVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "Cilium CLI" "cilium/cilium-cli" "$CILIUM_VERSION"
-
     - name: Validate OpenShift release level input
       shell: bash
       env:
@@ -413,14 +412,6 @@ runs:
           echo "::error::Invalid OpenShift release level format: $OCP_RELEASE_LEVEL. Must match X.Y pattern."
           exit 1
         fi
-
-    - name: Validate Istio version input
-      if: ${{ inputs.installIstio == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        ISTIO_VERSION: ${{ inputs.istioVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "Istio" "istio/istio" "$ISTIO_VERSION"
 
     - name: Validate Istio profile input
       if: ${{ inputs.installIstio == 'true' }}
@@ -473,14 +464,6 @@ runs:
           exit 1
         fi
 
-    - name: Validate OLM version input
-      if: ${{ inputs.installOLM == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        OLM_VERSION: ${{ inputs.olmVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "OLM" "operator-framework/operator-lifecycle-manager" "$OLM_VERSION"
-
     - name: Validate waitForPodsTimeout input
       shell: bash
       env:
@@ -491,62 +474,6 @@ runs:
           echo "::error::Invalid waitForPodsTimeout: $TIMEOUT. Must be a number between 60 and 7200 (1 minute to 2 hours)."
           exit 1
         fi
-
-    - name: Validate cert-manager version input
-      if: ${{ inputs.installCertManager == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        CERT_MANAGER_VERSION: ${{ inputs.certManagerVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "cert-manager" "cert-manager/cert-manager" "$CERT_MANAGER_VERSION"
-
-    - name: Validate ingress-nginx version input
-      if: ${{ inputs.installIngressNginx == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        INGRESS_NGINX_VERSION: ${{ inputs.ingressNginxVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "ingress-nginx" "kubernetes/ingress-nginx" "$INGRESS_NGINX_VERSION" "controller-"
-
-    - name: Validate metrics-server version input
-      if: ${{ inputs.installMetricsServer == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        METRICS_SERVER_VERSION: ${{ inputs.metricsServerVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "metrics-server" "kubernetes-sigs/metrics-server" "$METRICS_SERVER_VERSION"
-
-    - name: Validate MetalLB version input
-      if: ${{ inputs.installMetalLB == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        METALLB_VERSION: ${{ inputs.metalLBVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "MetalLB" "metallb/metallb" "$METALLB_VERSION"
-
-    - name: Validate operator-sdk version input
-      if: ${{ inputs.installOperatorSdk == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        OPERATOR_SDK_VERSION: ${{ inputs.operatorSdkVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "operator-sdk" "operator-framework/operator-sdk" "$OPERATOR_SDK_VERSION"
-
-    - name: Validate kube-prometheus version input
-      if: ${{ inputs.enableClusterMonitoring == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        KUBE_PROMETHEUS_VERSION: ${{ inputs.kubePrometheusVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "kube-prometheus" "prometheus-operator/kube-prometheus" "$KUBE_PROMETHEUS_VERSION"
-
-    - name: Validate Thanos version input
-      if: ${{ inputs.enableClusterMonitoring == 'true' }}
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        THANOS_VERSION: ${{ inputs.thanosVersion }}
-      run: ${{ github.action_path }}/scripts/validate-github-version.sh "Thanos" "thanos-io/thanos" "$THANOS_VERSION"
 
     - name: Resolve effective CNI plugin
       id: resolve-cni

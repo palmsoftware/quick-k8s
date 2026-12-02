@@ -143,6 +143,7 @@ All version inputs are validated:
 - Semver format check via regex
 - GitHub API validation to confirm release exists
 - Retry logic for flaky API calls
+- `scripts/validate-all-versions.sh` runs all enabled components' validations concurrently (one background job per component, failures collected) so the pre-cluster delay is the slowest single check
 
 ## Release Process
 
