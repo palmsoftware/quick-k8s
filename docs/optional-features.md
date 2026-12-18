@@ -55,7 +55,7 @@ steps:
     uses: palmsoftware/quick-k8s@v1
     with:
       installCertManager: true
-      certManagerVersion: v1.21.3
+      certManagerVersion: v1.22.0
 ```
 
 **Features**:
