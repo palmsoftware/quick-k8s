@@ -30,7 +30,7 @@ steps:
       istioVersion: 1.32.1
       istioProfile: minimal
       installCertManager: false
-      certManagerVersion: v1.21.3
+      certManagerVersion: v1.22.0
       installIngressNginx: false
       ingressNginxVersion: v1.15.1
       installMetricsServer: false
@@ -101,7 +101,7 @@ steps:
       istioVersion: 1.32.1
       istioProfile: minimal
       installCertManager: false
-      certManagerVersion: v1.21.3
+      certManagerVersion: v1.22.0
       installIngressNginx: false
       ingressNginxVersion: v1.15.1
       installMetricsServer: false
