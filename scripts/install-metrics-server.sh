@@ -41,9 +41,10 @@ apply_output=$(retry_with_backoff 3 5 apply_metrics_server_manifest 2>&1) || {
 echo "$apply_output"
 
 echo "Waiting for metrics-server to be ready..."
-wait_output=$(kubectl wait --namespace kube-system \
-  --for=condition=ready pod \
-  --selector=k8s-app=metrics-server \
+# Wait on the Deployment: `kubectl wait pod` fails immediately with "no matching
+# resources found" if the pod has not been created yet.
+wait_output=$(kubectl rollout status deployment/metrics-server \
+  --namespace kube-system \
   --timeout="${TIMEOUT}s" 2>&1) || {
     echo "$wait_output"
     dump_pod_status "kube-system" "metrics-server"
