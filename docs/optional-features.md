@@ -153,7 +153,7 @@ steps:
     uses: palmsoftware/quick-k8s@v1
     with:
       installMetricsServer: true
-      metricsServerVersion: v0.9.1
+      metricsServerVersion: v0.9.2
 ```
 
 **Features**:
